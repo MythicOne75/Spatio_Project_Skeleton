@@ -314,6 +314,8 @@ function Composer({
   prompt,
   onChange,
   onKeyDown,
+  onFocus,
+  onBlur,
   onSubmit,
   disabled,
   textareaRef,
@@ -330,6 +332,8 @@ function Composer({
           value={prompt}
           onChange={onChange}
           onKeyDown={onKeyDown}
+          onFocus={onFocus}
+          onBlur={onBlur}
           placeholder="Describe your project..."
           rows={1}
           className={cx(
@@ -367,6 +371,7 @@ export default function ConversationPanel() {
   const addMessage = useProjectStore((state) => state.addMessage);
   const clearMessages = useProjectStore((state) => state.clearMessages);
   const aiRunActive = useStudioStore((state) => state.aiRunActive);
+  const setTyping = useStudioStore((state) => state.setTyping);
 
   const [prompt, setPrompt] = useState("");
   const [copiedId, setCopiedId] = useState(null);
@@ -380,6 +385,7 @@ export default function ConversationPanel() {
   const bottomRef = useRef(null);
   const copyTimeoutRef = useRef(null);
   const clearTimeoutRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
 
   useEffect(() => {
     const interval = setInterval(() => forceTick((tick) => tick + 1), TIMESTAMP_REFRESH_MS);
@@ -390,7 +396,10 @@ export default function ConversationPanel() {
     return () => {
       clearTimeout(copyTimeoutRef.current);
       clearTimeout(clearTimeoutRef.current);
+      clearTimeout(typingTimeoutRef.current);
+      setTyping(false);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -429,10 +438,12 @@ export default function ConversationPanel() {
       const trimmed = text.trim();
       if (!trimmed || trimmed.length > MAX_PROMPT_LENGTH || aiRunActive) return;
 
+      clearTimeout(typingTimeoutRef.current);
+      setTyping(false);
       setPrompt("");
       runAIPipeline(trimmed);
     },
-    [aiRunActive]
+    [aiRunActive, setTyping]
   );
 
   function handleSubmit(e) {
@@ -445,6 +456,22 @@ export default function ConversationPanel() {
       e.preventDefault();
       sendPrompt(prompt);
     }
+  }
+
+  function handlePromptChange(e) {
+    setPrompt(e.target.value);
+    setTyping(true);
+    clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => setTyping(false), 1500);
+  }
+
+  function handleComposerFocus() {
+    setTyping(true);
+  }
+
+  function handleComposerBlur() {
+    clearTimeout(typingTimeoutRef.current);
+    setTyping(false);
   }
 
   function handleSelectSuggestion(suggestion) {
@@ -581,8 +608,10 @@ export default function ConversationPanel() {
 
       <Composer
         prompt={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
+        onChange={handlePromptChange}
         onKeyDown={handleKeyDown}
+        onFocus={handleComposerFocus}
+        onBlur={handleComposerBlur}
         onSubmit={handleSubmit}
         disabled={aiRunActive}
         textareaRef={textareaRef}

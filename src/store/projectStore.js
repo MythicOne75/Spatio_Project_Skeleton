@@ -62,6 +62,14 @@ const useProjectStore = create((set) => ({
   rooftopAmenities: [],
 
   /* =======================================================
+      CONCEPT
+  ======================================================= */
+
+  concept: null,
+
+  conceptGenerating: false,
+
+  /* =======================================================
       PROJECT INTELLIGENCE
   ======================================================= */
 
@@ -80,6 +88,14 @@ const useProjectStore = create((set) => ({
   scheduleMonths: 0,
 
   feasibility: 0,
+
+  /* =======================================================
+      PERMIT
+  ======================================================= */
+
+  permitReadiness: 0,
+
+  permitStatus: null,
 
   /* =======================================================
       CONVERSATION
@@ -138,6 +154,24 @@ const useProjectStore = create((set) => ({
   setConceptImage: (image) =>
     set({
       conceptImage: image,
+    }),
+
+  setConceptGenerating: (value) =>
+    set({
+      conceptGenerating: value,
+    }),
+
+  setConcept: (concept) =>
+    set({
+      concept,
+      conceptGenerating: false,
+      buildingName: concept.title,
+      floors: concept.stories,
+      units: concept.units,
+      squareFeet: concept.squareFeet,
+      roi: concept.roi,
+      constructionCost: concept.estimatedCost,
+      revenue: concept.estimatedRevenue,
     }),
 
   setBuildingData: (data) =>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Building2,
   CheckCircle2,
@@ -55,19 +55,47 @@ export default function BuildingViewport() {
 
   const aiRunActive = useStudioStore((state) => state.aiRunActive);
   const activeStage = useStudioStore((state) => state.activeStage);
+  const setTyping = useStudioStore((state) => state.setTyping);
 
   const [prompt, setPrompt] = useState("");
+  const typingTimeoutRef = useRef(null);
 
   const hasBaseline = Boolean(floors || units || squareFeet);
   const isUpdatingBuilding = aiRunActive && activeStage === "building";
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(typingTimeoutRef.current);
+      setTyping(false);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleSubmit(e) {
     e.preventDefault();
     const trimmed = prompt.trim();
     if (!trimmed || aiRunActive) return;
 
+    clearTimeout(typingTimeoutRef.current);
+    setTyping(false);
     setPrompt("");
     runAIPipeline(trimmed);
+  }
+
+  function handlePromptChange(e) {
+    setPrompt(e.target.value);
+    setTyping(true);
+    clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => setTyping(false), 1500);
+  }
+
+  function handleFocus() {
+    setTyping(true);
+  }
+
+  function handleBlur() {
+    clearTimeout(typingTimeoutRef.current);
+    setTyping(false);
   }
 
   return (
@@ -250,7 +278,9 @@ export default function BuildingViewport() {
           >
             <input
               value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
+              onChange={handlePromptChange}
+              onFocus={handleFocus}
+              onBlur={handleBlur}
               placeholder="Describe your development..."
               disabled={aiRunActive}
               className="flex-1 px-6 py-5 text-lg outline-none disabled:cursor-not-allowed"

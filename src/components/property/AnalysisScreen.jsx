@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import useProjectStore from "../../store/projectStore";
 
 const STEPS = [
   "Locating parcel",
@@ -15,10 +16,14 @@ const STEPS = [
   "Property intelligence complete"
 ];
 
-export default function AnalysisScreen({ onComplete }) {
+export default function AnalysisScreen({ address, onComplete }) {
   const [current, setCurrent] = useState(-1);
+  const startAnalysis = useProjectStore((state) => state.startAnalysis);
+  const finishAnalysis = useProjectStore((state) => state.finishAnalysis);
 
   useEffect(() => {
+    startAnalysis();
+
     let index = -1;
 
     const timer = setInterval(() => {
@@ -29,6 +34,15 @@ export default function AnalysisScreen({ onComplete }) {
       if (index >= STEPS.length - 1) {
         clearInterval(timer);
 
+        finishAnalysis({
+          address,
+          zoning: null,
+          far: null,
+          maxHeight: null,
+          utilities: null,
+          floodZone: null,
+        });
+
         setTimeout(() => {
           onComplete?.();
         }, 1200);
@@ -36,6 +50,7 @@ export default function AnalysisScreen({ onComplete }) {
     }, 500);
 
     return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onComplete]);
 
   return (

@@ -8,7 +8,7 @@ import ResizeHandle from "./layout/ResizeHandle";
 import LiveTimeline from "./layout/LiveTimeline";
 import NotificationStack from "./layout/NotificationStack";
 import ShortcutsOverlay from "./layout/ShortcutsOverlay";
-import useStudioStore from "../../store/studioStore";
+import useStudioStore, { useLivingIntelligenceMode } from "../../store/studioStore";
 
 const MIN_SIDE_PERCENT = 16;
 const MAX_SIDE_PERCENT = 42;
@@ -49,6 +49,9 @@ export default function StudioLayout() {
   const setMaximizedPanel = useStudioStore((state) => state.setMaximizedPanel);
   const exitMaximized = useStudioStore((state) => state.exitMaximized);
   const activeStage = useStudioStore((state) => state.activeStage);
+  const isTyping = useStudioStore((state) => state.isTyping);
+  const aiRunActive = useStudioStore((state) => state.aiRunActive);
+  const mode = useLivingIntelligenceMode();
 
   const [liveSizes, setLiveSizes] = useState(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -194,7 +197,8 @@ export default function StudioLayout() {
             <PanelFrame
               label="Conversation"
               shortcutHint="⌘1"
-              isActiveStage={activeStage === "conversation"}
+              isActiveStage={activeStage === "conversation" || (!aiRunActive && isTyping)}
+              mode={mode}
               isMaximized={maximizedPanel === "conversation"}
               onToggleMaximize={() => setMaximizedPanel("conversation")}
             >
@@ -215,6 +219,7 @@ export default function StudioLayout() {
               label="Building Workspace"
               shortcutHint="⌘2"
               isActiveStage={activeStage === "building"}
+              mode={mode}
               isMaximized={maximizedPanel === "building"}
               onToggleMaximize={() => setMaximizedPanel("building")}
             >
@@ -235,6 +240,7 @@ export default function StudioLayout() {
               label="Executive Intelligence"
               shortcutHint="⌘3"
               isActiveStage={activeStage === "intelligence"}
+              mode={mode}
               isMaximized={maximizedPanel === "intelligence"}
               onToggleMaximize={() => setMaximizedPanel("intelligence")}
             >

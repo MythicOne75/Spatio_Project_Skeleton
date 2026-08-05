@@ -4,20 +4,28 @@ function cx(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
+const MODE_RING_CLASS = {
+  listening: "ring-[#A8C6FF]",
+  thinking: "ring-[#3A82F7]",
+  speaking: "ring-[#3A82F7]",
+};
+
 export default function PanelFrame({
   label,
   shortcutHint,
   isActiveStage,
+  mode,
   isMaximized,
   onToggleMaximize,
   children,
 }) {
+  const ringColorClass = MODE_RING_CLASS[mode] ?? "ring-[#A8C6FF]";
+
   return (
     <div
       className={cx(
         "flex h-full min-w-0 flex-col rounded-[36px] transition-shadow duration-300",
-        isActiveStage &&
-          "ring-2 ring-[#A8C6FF] ring-offset-4 ring-offset-[#F8FAFC]"
+        isActiveStage && cx("ring-2 ring-offset-4 ring-offset-[#F8FAFC]", ringColorClass)
       )}
     >
       <div className="mb-3 flex shrink-0 items-center justify-between px-2">
@@ -27,7 +35,12 @@ export default function PanelFrame({
           </span>
 
           {isActiveStage && (
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3A82F7]" />
+            <span
+              className={cx(
+                "h-1.5 w-1.5 animate-pulse rounded-full",
+                mode === "listening" ? "bg-[#A8C6FF]" : "bg-[#3A82F7]"
+              )}
+            />
           )}
         </div>
 

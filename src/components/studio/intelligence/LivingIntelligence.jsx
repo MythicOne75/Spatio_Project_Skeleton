@@ -2,9 +2,49 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-export default function LivingIntelligence() {
+const MODE_PRESETS = {
+  idle: {
+    breatheDuration: 6,
+    breatheScale: [1, 1.04, 1],
+    breatheOpacity: [0.92, 1, 0.92],
+    ringDuration: 60,
+    ringIntensity: 0.9,
+    glowDuration: 4,
+    glowScale: [0.95, 1.08, 0.95],
+  },
+  listening: {
+    breatheDuration: 3,
+    breatheScale: [1, 1.05, 1],
+    breatheOpacity: [0.94, 1, 0.94],
+    ringDuration: 30,
+    ringIntensity: 1,
+    glowDuration: 2.5,
+    glowScale: [0.95, 1.1, 0.95],
+  },
+  thinking: {
+    breatheDuration: 2,
+    breatheScale: [1, 1.05, 1],
+    breatheOpacity: [0.9, 1, 0.9],
+    ringDuration: 8,
+    ringIntensity: 1,
+    glowDuration: 1.6,
+    glowScale: [0.95, 1.1, 0.95],
+  },
+  speaking: {
+    breatheDuration: 1.4,
+    breatheScale: [1, 1.06, 1],
+    breatheOpacity: [0.9, 1, 0.9],
+    ringDuration: 14,
+    ringIntensity: 1,
+    glowDuration: 0.9,
+    glowScale: [0.94, 1.12, 0.94],
+  },
+};
+
+export default function LivingIntelligence({ mode = "idle", showWelcome = true }) {
   const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
+  const preset = MODE_PRESETS[mode] ?? MODE_PRESETS.idle;
 
   return (
     <div className="relative flex h-screen w-full flex-col items-center justify-center overflow-hidden bg-white">
@@ -20,9 +60,13 @@ export default function LivingIntelligence() {
         animate={
           prefersReducedMotion
             ? undefined
-            : { scale: [1, 1.04, 1], opacity: [0.92, 1, 0.92] }
+            : { scale: preset.breatheScale, opacity: preset.breatheOpacity }
         }
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        transition={{
+          duration: preset.breatheDuration,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
         className="relative flex h-64 w-64 items-center justify-center rounded-full"
       >
         {/* Outer Glow */}
@@ -35,11 +79,14 @@ export default function LivingIntelligence() {
 
         <motion.div
           animate={prefersReducedMotion ? undefined : { rotate: 360 }}
-          transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+          transition={{
+            duration: preset.ringDuration,
+            repeat: Infinity,
+            ease: "linear",
+          }}
           className="absolute h-full w-full rounded-full"
           style={{
-            background:
-              "conic-gradient(from 0deg, rgba(147,197,253,0.9), rgba(165,243,252,0.1) 30%, rgba(165,243,252,0.1) 70%, rgba(147,197,253,0.9) 100%)",
+            background: `conic-gradient(from 0deg, rgba(147,197,253,${preset.ringIntensity}), rgba(165,243,252,0.1) 30%, rgba(165,243,252,0.1) 70%, rgba(147,197,253,${preset.ringIntensity}) 100%)`,
             WebkitMask:
               "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))",
             mask: "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))",
@@ -54,41 +101,43 @@ export default function LivingIntelligence() {
 
         <motion.div
           animate={
-            prefersReducedMotion ? undefined : { scale: [0.95, 1.08, 0.95] }
+            prefersReducedMotion ? undefined : { scale: preset.glowScale }
           }
-          transition={{ duration: 4, repeat: Infinity }}
+          transition={{ duration: preset.glowDuration, repeat: Infinity }}
           className="absolute h-20 w-20 rounded-full bg-white opacity-80 blur-xl"
         />
       </motion.div>
 
       {/* Welcome */}
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: prefersReducedMotion ? 0 : 1.2 }}
-        className="relative mt-16 flex flex-col items-center text-center"
-      >
-        <h1 className="text-5xl font-semibold tracking-tight text-slate-800">
-          Welcome to Spatio
-        </h1>
-
-        <p className="mt-6 max-w-lg text-xl text-slate-500">
-          I'm here to help you create your next development.
-        </p>
-
-        <motion.button
-          type="button"
-          onClick={() => navigate("/property")}
+      {showWelcome && (
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: prefersReducedMotion ? 0.3 : 2 }}
-          className="mt-12 flex items-center gap-3 rounded-full border border-gray-200 px-8 py-4 text-sm font-medium transition hover:border-[#A8C6FF] hover:bg-[#F8FBFF]"
+          transition={{ delay: prefersReducedMotion ? 0 : 1.2 }}
+          className="relative mt-16 flex flex-col items-center text-center"
         >
-          Begin
-          <ArrowRight size={18} />
-        </motion.button>
-      </motion.div>
+          <h1 className="text-5xl font-semibold tracking-tight text-slate-800">
+            Welcome to Spatio
+          </h1>
+
+          <p className="mt-6 max-w-lg text-xl text-slate-500">
+            I'm here to help you create your next development.
+          </p>
+
+          <motion.button
+            type="button"
+            onClick={() => navigate("/property")}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: prefersReducedMotion ? 0.3 : 2 }}
+            className="mt-12 flex items-center gap-3 rounded-full border border-gray-200 px-8 py-4 text-sm font-medium transition hover:border-[#A8C6FF] hover:bg-[#F8FBFF]"
+          >
+            Begin
+            <ArrowRight size={18} />
+          </motion.button>
+        </motion.div>
+      )}
     </div>
   );
 }

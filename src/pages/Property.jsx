@@ -21,6 +21,7 @@ export default function Property() {
   if (analyzing) {
     return (
       <AnalysisScreen
+        address={address}
         onComplete={() => navigate("/studio")}
       />
     );

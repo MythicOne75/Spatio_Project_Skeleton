@@ -61,6 +61,7 @@ function closeActiveEvents(timeline) {
 const useStudioStore = create((set, get) => ({
   aiRunActive: false,
   activeStage: null,
+  isTyping: false,
 
   timeline: [],
   notifications: [],
@@ -158,7 +159,29 @@ const useStudioStore = create((set, get) => ({
 
   exitMaximized: () => set({ maximizedPanel: null }),
 
+  setTyping: (value) => set({ isTyping: value }),
+
   getIsBusy: () => get().aiRunActive,
 }));
+
+export function getLivingIntelligenceMode({ aiRunActive, activeStage, isTyping }) {
+  if (aiRunActive) {
+    return activeStage === "intelligence" ? "speaking" : "thinking";
+  }
+
+  if (isTyping) return "listening";
+
+  return "idle";
+}
+
+export function useLivingIntelligenceMode() {
+  return useStudioStore((state) =>
+    getLivingIntelligenceMode({
+      aiRunActive: state.aiRunActive,
+      activeStage: state.activeStage,
+      isTyping: state.isTyping,
+    })
+  );
+}
 
 export default useStudioStore;
