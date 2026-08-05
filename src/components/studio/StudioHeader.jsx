@@ -1,6 +1,6 @@
 import { Monitor } from "lucide-react";
 import useProjectStore from "../../store/projectStore";
-import AIStatusBadge from "./layout/AIStatusBadge";
+import AIStatusBadge from "./intelligence/AIStatusBadge";
 
 export default function StudioHeader() {
 
